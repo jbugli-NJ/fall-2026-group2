@@ -399,6 +399,62 @@ The rater agreed with the automated judge on 38 pairs (77.6\%).
 % Interpret source contributions by question type using the final
 % results and representative retrieved evidence.
 
+\subsection{Limitations}
+
+\subsubsection{Evaluation Scope}
+
+The gap analysis evaluations focus around EAPs as the core deliverable prospective
+Montandon data bank users may produce with that data as context.
+This was selected to narrow the research scope and produce quantifiable outputs,
+but data bank utility (and external source utility) could change dramatically with a different evaluation target.
+
+The fixed question templates used for evaluations are also subjective distillations of EAP content,
+and changes to this setup (e.g. a costlier effort to draft full EAP documents and compare them) may have yielded different results.
+
+For each question answering effort, the evaluation pipeline samples up to ten recent disasters with the selected external source connection.
+Sampling is fully dependent on which disasters could be connected to these sources;
+for instance, if a disaster cannot be directly tied to a news article, it is not available for scoring.
+
+\subsubsection{Source Coverage}
+
+News data collection used free services (Media Cloud after initial testing with NewsAPI) with associated usage limits,
+which were insufficient to cover all Montandon data bank records.
+
+General collection efforts were run with Media Cloud concentrated in 2026 with English sources,
+which may miss coverage from other Media Cloud datasets or entirely untracked publications.
+
+Relevance judgement required article body text to be accessible, presenting another barrier to confirming direct relevance.
+
+Weather data retrieval requires point locations and skips polygon-only records
+(e.g. a polygon outlining a full country with diverse weather patterns).
+Weather at one point may miss conditions elsewhere in the affected area.
+
+External ShakeMap footprints have their own scope limitations,
+with few dataset offerings and hazard types to pull from.
+
+\subsubsection{Data Quality and Record Linking}
+
+Montandon descriptions can be missing or formulaic, and correlation
+identifiers do not reliably connect the same disaster across sources.
+
+For more robust matching, earthquakes are connected by time and distance rules,
+which can miss or confuse nearby events.
+
+The Montandon data bank is still actively under development,
+and record links / dataset gaps present in this evaluation may change for public use.
+
+\subsubsection{Model-Based Evaluation}
+
+Gap analysis is LLM-driven, with Claude Sonnet 4.5 generating both answers and judgements.
+
+Outside of non-deterministic behaviors with LLM use,
+scores could feature this model's innate preferences to some degree.
+
+LLMs are also integrated to judge relevance for collected news articles,
+serving as the main arbiter of direct connections that can be used in gap analysis.
+While these are more reproducible (tapping into direct token probabilities, typically with Qwen-3.5 9B),
+this still may involve some model-specific bias as well as judgement errors.
+
 \section{Conclusion}
 
 % Add the main findings and their implications after the final results
