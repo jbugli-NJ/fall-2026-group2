@@ -95,8 +95,8 @@ def remove_stale_judgments(
     """
     Drop human labels for deleted or replaced answer pairs, rejecting duplicates.
     """
-    if len({record.pair_id for record in judgments}) != len(judgments):
-        raise ValueError('Duplicate pair IDs in human judgments.')
+    if len({(record.pair_id, record.rater_id) for record in judgments}) != len(judgments):
+        raise ValueError('Duplicate pair and rater IDs in human judgments.')
     return [record for record in judgments if record.pair_id in pairs]
 
 
@@ -114,14 +114,22 @@ def pairs_for_comparison(runs: list[SavedAnalysisRun]) -> dict[str, SavedPairedR
     }
 
 
-def filter_unlabeled_pairs(
+def filter_pending_pairs(
     pairs: dict[str, SavedPairedResult],
     judgments: list[HumanJudgment],
+    rater_id: str,
+    review_labeled: bool = False,
 ) -> dict[str, SavedPairedResult]:
     """
-    Skip pairs a human has already labeled when resuming a labeling session.
+    Select new pairs, or labeled pairs the current rater has not yet reviewed.
     """
     labeled = {record.pair_id for record in judgments}
+    if review_labeled:
+        seen = {record.pair_id for record in judgments if record.rater_id == rater_id}
+        return {
+            identity: pair for identity, pair in pairs.items()
+            if identity in labeled and identity not in seen
+        }
     return {identity: pair for identity, pair in pairs.items() if identity not in labeled}
 
 
@@ -271,7 +279,12 @@ def validate_rater_id(value: str) -> str:
     return value
 
 
-def run_labeling(results_path: Path, rater_id: str, randomize: bool = True) -> None:
+def run_labeling(
+    results_path: Path,
+    rater_id: str,
+    randomize: bool = True,
+    review_labeled: bool = False,
+) -> None:
     """
     Load results, resume human labeling, and report agreement with the LLM.
     """
@@ -283,7 +296,12 @@ def run_labeling(results_path: Path, rater_id: str, randomize: bool = True) -> N
     judgments = remove_stale_judgments(judgments=judgments, pairs=index_pairs(runs=runs))
     judged_pairs = pairs_for_comparison(runs=runs)
     pending_pairs = list(
-        filter_unlabeled_pairs(pairs=judged_pairs, judgments=judgments).items(),
+        filter_pending_pairs(
+            pairs=judged_pairs,
+            judgments=judgments,
+            rater_id=rater_id,
+            review_labeled=review_labeled,
+        ).items(),
     )
     if randomize:
         random.shuffle(pending_pairs)
@@ -326,13 +344,18 @@ def main(argv: list[str] | None = None) -> None:
         help='Rater ID to save with each new judgment (required).',
     )
     parser.add_argument(
+        '--review-labeled', action='store_true',
+        help='Review existing labeled pairs the rater has not labeled (default: disabled).',
+    )
+    parser.add_argument(
         '--random', action=argparse.BooleanOptionalAction, default=True,
-        help='Randomize the order of unlabeled pairs (default: enabled).',
+        help='Randomize the order of pairs to review (default: enabled).',
     )
     args = parser.parse_args(argv)
     try:
         run_labeling(
             results_path=args.results, rater_id=args.rater_id, randomize=args.random,
+            review_labeled=args.review_labeled,
         )
     except Exception as e:
         parser.exit(status=1, message=f'Cannot label results: {e}\n')
