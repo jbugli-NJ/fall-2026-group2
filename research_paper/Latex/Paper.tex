@@ -315,6 +315,22 @@ For each source and question type, the improvement rate is calculated
 by dividing comparisons labeled \texttt{improvement} with the total evaluated comparisons.
 Failures are recorded separately and excluded.
 
+\subsection{Human Evaluation}
+
+Human review checks how closely the automated judgments align with human interpretations of the same rubric.
+
+A tool was developed for this purpose, presenting each question with answers using core data only
+and core data alongside external sources.
+
+Reviewers assign one of the contribution categories used by the LLM judge,
+and the automated label is revealed after the reviewer's submission.
+
+The tool draws from successfully judged comparisons and randomizes their review order by default.
+Each label is saved with a rater ID.
+
+Agreement with the automated judge is calculated as the proportion of reviewed comparisons
+with the same category assignment.
+
 \section{Experimental Setup}
 
 The experiments comprise six runs, with two runs per external source.
