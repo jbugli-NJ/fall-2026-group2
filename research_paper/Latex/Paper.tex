@@ -254,6 +254,36 @@ selection remains model-driven.
 
 \section{Evaluation Design}
 
+\subsection{News Collection}
+
+News collection uses Media Cloud to find articles that could add context to Montandon events.
+Searches are built from event hazard and country names,
+with publication dates restricted to a window around the event.
+Collection runs targeted English articles from selected publisher collections.
+
+After search results are collected, they are processed further to determine relevance.
+The pipeline attempts to extract article text, and that text is passed to an LLM judge for categorization.
+
+Collection is bounded by Media Cloud API usage limits and arbitrary caps on text retrieval attempts.
+
+The judge used for most collected articles is Qwen-3.5 9B.
+The judge model compares article text with the event's location, timing, hazard, and reported effects.
+The model assigns one of four labels using token probabilities: \texttt{same event},
+\texttt{related context}, \texttt{different event}, or \texttt{uncertain}.
+Articles without accessible body text are marked \texttt{uncertain}.
+
+Candidates and decisions are saved; only \texttt{same event} articles are linked in Neo4j
+and made available for gap analysis evaluations.
+Fig.~\ref{fig:news-collection} shows this process.
+
+\begin{figure}[!t]
+    \centering
+    \includesvg[width=\columnwidth,inkscapelatex=false,inkscapename=news-collection]{fig/figure3_news_collection}
+    \caption{News collection and relevance judging. Only articles classified
+    as covering the same event are linked for use in gap analysis.}
+    \label{fig:news-collection}
+\end{figure}
+
 \subsection{EAP-Related Questions}
 
 Each country and hazard pairing is evaluated using fixed question templates
