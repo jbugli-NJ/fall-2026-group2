@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="470" viewBox="0 0 600 470" role="img" aria-labelledby="title desc">
+  <title id="title">News collection flowchart</title>
+  <desc id="desc">A Montandon event is used to search Media Cloud and fetch article text. A relevance check determines whether the article covers the same event. Matches are linked in Neo4j; other articles are excluded from graph evidence.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#333"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; font-size: 22px; text-anchor: middle; fill: #222; }
+    .node { fill: #fff; stroke: #333; stroke-width: 1.6; }
+    .terminal { fill: #f1f1f1; }
+    .edge { fill: none; stroke: #333; stroke-width: 1.6; marker-end: url(#arrow); }
+    .branch { font-size: 18px; }
+    .category { font-family: 'Courier New', Courier, monospace; font-size: 20px; }
+  </style>
+
+  <rect class="node terminal" x="65" y="15" width="250" height="48" rx="24"/>
+  <text x="190" y="46">Montandon event</text>
+  <path class="edge" d="M190 63 V91"/>
+
+  <rect class="node" x="65" y="95" width="250" height="48"/>
+  <text x="190" y="126">Search Media Cloud</text>
+  <path class="edge" d="M190 143 V171"/>
+
+  <rect class="node" x="65" y="175" width="250" height="48"/>
+  <text x="190" y="206">Fetch article text</text>
+  <path class="edge" d="M190 223 V253"/>
+
+  <path class="node" d="M190 257 L305 315 L190 373 L75 315 Z"/>
+  <text class="category" x="190" y="311">Same event?</text>
+  <text class="branch" x="190" y="335">Relevance check</text>
+
+  <path class="edge" d="M305 315 H389"/>
+  <text class="branch" x="347" y="302">No</text>
+  <rect class="node terminal" x="393" y="291" width="190" height="48" rx="24"/>
+  <text x="488" y="322">Exclude</text>
+
+  <path class="edge" d="M190 373 V414"/>
+  <text class="branch" x="215" y="400">Yes</text>
+  <rect class="node terminal" x="65" y="418" width="250" height="48" rx="24"/>
+  <text x="190" y="449">Link in Neo4j</text>
+</svg>
