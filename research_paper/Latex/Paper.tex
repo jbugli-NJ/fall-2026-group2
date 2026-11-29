@@ -347,12 +347,22 @@ source required, up to a limit of 20, with no explicit date bounds.
 Within each source, both runs used the same questions and retrieved records.
 The sources cover different samples of country and hazard pairings.
 
-Claude Sonnet 4.5 through Amazon Bedrock generated both answers and judgments.
-Answers were generated from supplied records with tool use disabled.
-
-Judge responses used a structured output schema for parsing consistency.
-
 All runs for a given source are combined for reported results.
+
+\subsection{AWS}
+
+Experimental setup is built around AWS cloud access available through George Washington University.
+S3 stores raw data files, prepared Neo4j graph data, and collected external data sources.
+Existing data is available through a specified capstone course bucket that code references by default.
+
+GPU-enabled EC2 instances were used throughout the process, particularly for local LLM inference.
+
+Outside of local LLMs, this uses Claude Sonnet 4.5 through Amazon Bedrock.
+
+\subsection{Neo4j Graph Setup}
+
+Local Neo4j instances host processed data for evaluation. This runs via Docker Compose,
+with setup utilities available in the codebase for filling out an instance from scratch.
 
 \section{Results}
 
