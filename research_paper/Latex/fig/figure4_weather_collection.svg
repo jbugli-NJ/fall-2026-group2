@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="560" viewBox="0 0 600 560" role="img" aria-labelledby="title desc">
+  <title id="title">Weather collection and reuse</title>
+  <desc id="desc">For a new point record, check whether the coordinates and requested dates have a cached weather result in the current collection run. Reuse a matching result or fetch NASA POWER data. Save daily measurements in S3 and attach summaries to Neo4j.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#333"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; font-size: 22px; text-anchor: middle; fill: #222; }
+    .node { fill: #fff; stroke: #333; stroke-width: 1.6; }
+    .terminal { fill: #f1f1f1; }
+    .edge { fill: none; stroke: #333; stroke-width: 1.6; marker-end: url(#arrow); }
+    .join { fill: none; stroke: #333; stroke-width: 1.6; }
+    .small { font-size: 18px; }
+    .format { font-family: 'Courier New', Courier, monospace; font-size: 19px; }
+  </style>
+
+  <rect class="node terminal" x="40" y="10" width="250" height="48" rx="24"/>
+  <text x="165" y="41">New point record</text>
+  <path class="edge" d="M165 58 V86"/>
+
+  <path class="node" d="M165 90 L285 145 L165 200 L45 145 Z"/>
+  <text x="165" y="140">Query cached?</text>
+  <text class="small" x="165" y="164">Same point + dates</text>
+
+  <path class="edge" d="M285 145 H346"/>
+  <text class="small" x="315" y="132">Yes</text>
+  <rect class="node" x="350" y="121" width="230" height="48"/>
+  <text x="465" y="152">Reuse result</text>
+
+  <path class="edge" d="M165 200 V241"/>
+  <text class="small" x="190" y="226">No</text>
+  <rect class="node" x="40" y="245" width="250" height="48"/>
+  <text x="165" y="276">Fetch NASA POWER</text>
+
+  <path class="join" d="M165 293 V345 M465 169 V345 H165"/>
+  <circle cx="165" cy="345" r="3" fill="#333"/>
+  <path class="edge" d="M165 345 V386"/>
+
+  <path class="node terminal" d="M30 400 A135 12 0 0 1 300 400 V448 A135 12 0 0 1 30 448 Z"/>
+  <path class="join" d="M30 400 A135 12 0 0 0 300 400"/>
+  <text x="165" y="432">Save data in S3</text>
+  <text class="format" x="165" y="453">JSONL.gz</text>
+  <path class="edge" d="M165 460 V504"/>
+
+  <rect class="node terminal" x="30" y="508" width="270" height="48" rx="24"/>
+  <text x="165" y="539">Neo4j integration</text>
+</svg>

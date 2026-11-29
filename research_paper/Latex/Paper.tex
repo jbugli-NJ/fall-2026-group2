@@ -284,6 +284,42 @@ Fig.~\ref{fig:news-collection} shows this process.
     \label{fig:news-collection}
 \end{figure}
 
+\subsection{Weather Data Collection}
+
+Weather collection uses NASA POWER to provide historical conditions around Montandon events.
+Retrieval requires a point location, so records with only polygon geometry are skipped.
+Each request uses the record's coordinates and dates, with a default window extending
+seven days before the event starts and one day after it ends.
+The window includes conditions leading up to the disaster, such as rainfall before a flood.
+
+The collected variables include daily mean, maximum, and minimum temperature, precipitation, and mean wind speed.
+Records outside POWER's supported date range are skipped.
+Missing measurements are retained as missing values rather than treated as zero.
+
+Existing S3 results are checked first, and records already collected are skipped.
+Within a collection run, records with the same coordinates and requested date range share weather results.
+
+Daily data is saved in S3 as a gzip-compressed JSONL file, with one entry per Montandon record.
+Each entry includes the record ID, coordinates, retrieval period, units, and daily measurements.
+New results are appended to the existing data, with the updated file uploaded after each batch.
+
+The saved data is then summarized for the graph.
+Summaries include total recorded precipitation, peak daily rainfall and its date,
+mean and extreme temperatures, and the highest daily mean wind speed.
+Units, retrieval dates, and available measurement counts are retained so that incomplete coverage is visible.
+
+For gap analysis evaluations, weather summary data is supplied alongside core records
+when the source is enabled and removed otherwise.
+Fig.~\ref{fig:weather-collection} shows retrieval and reuse for new point records.
+
+\begin{figure}[!htbp]
+    \centering
+    \includesvg[width=\columnwidth,inkscapelatex=false,inkscapename=weather-collection]{fig/figure4_weather_collection}
+    \caption{Weather collection for records without saved results. Matching points
+    and date ranges reuse a result within the collection run.}
+    \label{fig:weather-collection}
+\end{figure}
+
 \subsection{EAP-Related Questions}
 
 Each country and hazard pairing is evaluated using fixed question templates
