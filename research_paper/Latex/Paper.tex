@@ -178,7 +178,7 @@ snapshots are stored in S3. The graph-building pipeline validates the
 prepared inputs and loads their graph representations into Neo4j.
 Fig.~\ref{fig:pipeline} shows how the sources move through these stages.
 
-\begin{figure}[!t]
+\begin{figure}[!htbp]
     \centering
     \includesvg[width=\columnwidth,inkscapelatex=false]{fig/figure1_overview}
     \caption{System workflow from Montandon and external sources to
@@ -206,7 +206,7 @@ same disaster.
 Fig.~\ref{fig:graph} distinguishes graph relationships from the
 identifier match used to attach weather properties.
 
-\begin{figure}[!t]
+\begin{figure}[!htbp]
     \centering
     \includesvg[width=\columnwidth,inkscapelatex=false]{fig/figure2_network}
     \caption{Graph links around a disaster event. Solid arrows are
@@ -276,7 +276,7 @@ Candidates and decisions are saved; only \texttt{same event} articles are linked
 and made available for gap analysis evaluations.
 Fig.~\ref{fig:news-collection} shows this process.
 
-\begin{figure}[!t]
+\begin{figure}[!htbp]
     \centering
     \includesvg[width=\columnwidth,inkscapelatex=false,inkscapename=news-collection]{fig/figure3_news_collection}
     \caption{News collection and relevance judging. Only articles classified
