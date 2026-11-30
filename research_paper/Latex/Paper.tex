@@ -360,9 +360,11 @@ answers:
 \end{enumerate}
 
 For each country and hazard pairing, the pipeline retrieves up to 10 recent disaster records
-that have associated external data as well as up to 10 IFRC GO response events with appeals.
+that have associated external data as well as up to 10 IFRC GO response events
+and their associated appeals.
 
-The retrieved data remains consistent across all evaluated questions for the given pairing.
+The retrieved data remains consistent across all evaluated questions for the given pairing and source.
+Both answers are generated directly from the supplied records.
 
 \subsection{Contribution Categories}
 
@@ -372,13 +374,13 @@ The rubric assigns one of three categories:
     \item \texttt{improvement}: external evidence answers a previously unanswered part of the question
     or provides a useful correction or qualification.
     \item \texttt{no\_change}: external evidence does not result in a substantive change.
-    \item \texttt{regression}: the external evidence introduces an unsupported claim,
-    contradicts Montandon records, or loses a relevant supported finding.
+    \item \texttt{regression}: the answer with external evidence introduces an unsupported claim,
+    contradicts the supplied evidence, or loses a relevant supported finding.
 \end{itemize}
 
 The judge is prompted to prioritize regressions over useful additions.
 For each source and question type, the improvement rate is calculated
-by dividing comparisons labeled \texttt{improvement} with the total evaluated comparisons.
+by dividing the number of comparisons labeled \texttt{improvement} by the total evaluated comparisons.
 Failures are recorded separately and excluded.
 
 \subsection{Human Evaluation}
@@ -410,7 +412,7 @@ Each run applied the five question templates to the following country and hazard
 Pairings were selected with stored data from the respective external
 source required, up to a limit of 20, with no explicit date bounds.
 
-Within each source, both runs used the same questions and retrieved records.
+Within each source, both runs generated answers to the same questions using the same retrieved records.
 The sources cover different samples of country and hazard pairings.
 
 All runs for a given source are combined for reported results.
@@ -435,8 +437,8 @@ with setup utilities available in the codebase for filling out an instance from 
 Of 530 attempted comparisons, 520 received judgments: 130 for news, 195 for weather,
 and 195 for ShakeMap.
 
-Ten comparisons failed because at least one answer reached the output token limit
-(as opposed to a failure in the judgement stage).
+Ten comparisons, all for context and timing questions, failed during answer generation
+because at least one answer reached the output token limit.
 
 Figs.~\ref{fig:gap-news-weather} and~\ref{fig:gap-shakemap} show improvement rates by question area.
 
@@ -483,7 +485,8 @@ Financing questions showed little improvement with any source.
 The judge labeled 72 news, 154 weather, and 142 ShakeMap comparisons as no change.
 It identified five regressions with news, one with weather, and none with ShakeMap.
 
-One human rater reviewed 49 comparisons: 21 for news and 28 for weather.
+Human review is ongoing.
+The preliminary results cover 49 comparisons reviewed by one rater: 21 for news and 28 for weather.
 The rater agreed with the automated judge on 38 pairs (77.6\%).
 
 \section{Discussion}
