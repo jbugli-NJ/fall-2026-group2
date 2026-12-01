@@ -4,6 +4,7 @@
 \usepackage{graphicx}
 \graphicspath{{fig/}}
 \usepackage{svg}
+\usepackage{float}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
@@ -29,18 +30,17 @@
     \vspace{1.8cm}
     %%%AUTHORS
     {\Large Jeongmin An, Jehan Bugli, and Aidan Carlisle\par}
-    \vspace{1.1cm}
+    \vspace{0.7cm}
     %%%SUPERVISOR
     {\large Supervised by Amir Jafari\par}
-    \vfill
-
+    \vspace{1.3cm} 
 \begin{minipage}{0.82\textwidth}
     \centering
     \textbf{Abstract}
     \par\vspace{0.5cm}
     \end{minipage}
 \begin{minipage}{0.82\textwidth}
-    \small
+    \small\itshape
     Disaster preparedness requires historical evidence about hazards,
     impacts, response activities, and financing, but this information is
     distributed across different sources. This project examines whether
@@ -58,8 +58,8 @@
     information to financing answers. These rates describe different
     source-specific samples and should not be interpreted as a direct
     ranking of the sources.
-    \end{minipage}
-    \vfill
+\end{minipage}
+\vfill
 % Bottom of the page    
     \end{titlepage}    
     \tableofcontents
@@ -191,9 +191,9 @@ For the paired comparison, however, Montandon and IFRC GO records
 form the core evidence. News, NASA POWER weather data, and USGS
 ShakeMap footprints are added to that core one source at a time.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
-    \includesvg[width=0.9\linewidth,inkscapelatex=false]
+    \includesvg[width=0.75\linewidth,inkscapelatex=false]
         {../../research_paper/Latex/fig/figure1_overview}
     \caption{Workflow from source preparation and graph construction
     to question answering and paired source comparison.}
@@ -294,7 +294,7 @@ shows the principal links around an event.
 
 \begin{figure}[htbp]
     \centering
-    \includesvg[width=0.9\linewidth,inkscapelatex=false]
+    \includesvg[width=0.75\linewidth,inkscapelatex=false]
         {../../research_paper/Latex/fig/figure2_network}
     \caption{Graph relationships around a Montandon event. The dashed
     arrow represents an identifier match used to attach weather
@@ -451,7 +451,7 @@ for ShakeMap.
 
 \begin{figure}[htbp]
     \centering
-    \includesvg[width=0.9\linewidth,inkscapelatex=false]
+    \includesvg[width=0.8\linewidth,inkscapelatex=false]
         {../../benchmarks/gap_analysis/summary}
     \caption{Improvement rates by question area for news and weather.}
     \label{fig:report-news-weather}
@@ -459,7 +459,7 @@ for ShakeMap.
 
 \begin{figure}[htbp]
     \centering
-    \includesvg[width=0.9\linewidth,inkscapelatex=false]
+    \includesvg[width=0.8\linewidth,inkscapelatex=false]
         {../../benchmarks/gap_analysis/shakemap/summary}
     \caption{Improvement rates by question area for USGS ShakeMap.}
     \label{fig:report-shakemap}
