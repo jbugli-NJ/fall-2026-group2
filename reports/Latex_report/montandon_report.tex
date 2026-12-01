@@ -384,6 +384,25 @@ on the same core evidence plus one external source. News, weather,
 and USGS ShakeMap are tested separately, not added all at once.
 
 \subsection{Evaluation Method}
+For each paired comparison, an automated judge examines the question,
+the core answer, the answer with one added source, and their supporting
+evidence. It assigns one of three labels: \texttt{improvement} when the
+added source fills a gap or provides a useful correction;
+\texttt{no\_change} when the answer does not change substantively; and
+\texttt{regression} when the added source introduces an unsupported
+claim, contradicts core records, or removes a supported finding.
+The judge is instructed to prioritize a regression when both useful
+and harmful changes appear.
+
+For each source and question type, the improvement rate is the number
+of comparisons labeled \texttt{improvement} divided by the number of
+successfully evaluated comparisons. Failed comparisons are recorded
+separately and excluded from this calculation.
+
+Human reviewers also label a sample of answer pairs using the same
+three categories. They submit their labels before seeing the
+automated judge's decisions. Agreement is measured as the proportion
+of reviewed pairs for which the human and automated labels match.
 
 \section{Results and Discussion}
 
