@@ -1,90 +1,176 @@
-\documentclass[11pt]{article}
+\documentclass[11pt]{scrartcl}
+
 \usepackage[margin=1in]{geometry}
-\usepackage[hidelinks]{hyperref}
+\usepackage{graphicx}
+\graphicspath{{fig/}}
+\usepackage{svg}
+\usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
-\usepackage{booktabs}
-\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage[hidelinks]{hyperref}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
 \begin{document}
 
 \begin{titlepage}
-\centering
-{\Large George Washington University Data Science Program\par}
-\vspace{1cm}
-{\large Capstone Report --- Fall 2026\par}
-\vspace{1.5cm}
-{\huge\bfseries Exploring Applications for the Montandon Global Crisis Data Bank\par}
-\vspace{2cm}
-{\large Jeongmin An, Jehan Bugli, and Aidan Carlisle\par}
-\vspace{1cm}
-{\large Advisor: Amir Jafari\par}
-\vfill
-{\large Draft --- September 2026\par}
-\end{titlepage}
+    \centering
+    \includegraphics[width=0.6\textwidth]{GW_logo.eps}\par
+    \vspace{2cm}
+    {\Large Data Science Program\par}
+    \vspace{1.3cm}
+    {\large Capstone Report --- Fall 2026\par}
+    \vspace{1.5cm}
+    %%%PROJECT TITLE
+    {\huge\bfseries
+    Assessing How External Data Address Information Gaps in
+    Montandon-Based Disaster Preparedness Question Answering
+    \par}
+    \vspace{1.8cm}
+    %%%AUTHORS
+    {\Large Jeongmin An, Jehan Bugli, and Aidan Carlisle\par}
+    \vspace{1.1cm}
+    %%%SUPERVISOR
+    {\large Supervised by Amir Jafari\par}
+    \vfill
 
-\tableofcontents
-\newpage
-
+\begin{minipage}{0.82\textwidth}
+    \centering
+    \textbf{Abstract}
+    \par\vspace{0.5cm}
+    \end{minipage}
+\begin{minipage}{0.82\textwidth}
+    \small
+    Disaster preparedness requires historical evidence about hazards,
+    impacts, response activities, and financing, but this information is
+    distributed across different sources. This project examines whether
+    news, weather data, and spatial footprints address information gaps
+    in answers based on the Montandon Global Crisis Data Bank. We build a
+    Neo4j graph connecting Montandon disaster records with IFRC GO
+    response information and selected external sources. For five
+    questions relevant to Early Action Protocol (EAP) development, we
+    compare answers generated from core records with answers generated
+    from the same records plus one external source at a time. Of the 520 
+    judged answer comparisons, 53 of 130 news comparisons (40.8\%), 
+    40 of 195 weather comparisons (20.5\%), and 53 of 195 USGS ShakeMap comparisons 
+    (27.2\%) were classified as improvements. The sources were most useful for
+    questions about hazard context and timing, while they rarely added
+    information to financing answers. These rates describe different
+    source-specific samples and should not be interpreted as a direct
+    ranking of the sources.
+    \end{minipage}
+    \vfill
+% Bottom of the page    
+    \end{titlepage}    
+    \tableofcontents
+    \newpage
+% -------------------------------------------------------------------------------
 \section{Introduction}
 
-This report documents a project exploring applications of the Montandon Global Crisis
-Data Bank. The project combines disaster and response records with external news,
-geospatial context, text embeddings, and network analysis.
+Disaster preparedness requires more than knowing when and where a
+hazard occurred \cite{undrr2015sendai}. An Early Action Protocol
+(EAP) is a pre-agreed plan that specifies when early action should be
+triggered, which actions should be taken, and what resources are
+needed. Developing such a plan can draw on evidence about people and
+places affected by past disasters, reported impacts, response
+activities, participating organizations, and financing.
+
+The Montandon Global Crisis Data Bank brings together structured
+disaster-related records. However, a single event or impact record
+may not contain everything needed to answer a preparedness question.
+News articles may describe local conditions or response activities;
+weather data may provide environmental context; and spatial
+footprints may describe a hazard's extent or intensity. Adding these
+sources does not necessarily improve an answer: an additional record
+may repeat known information, be irrelevant to the question, or
+introduce a misleading claim.
+
+This project asks which information needs remain unanswered when
+using Montandon-based evidence and whether selected external sources
+help address those gaps. We organize disaster and response records in
+a graph-based question-answering system. We then evaluate five
+question areas relevant to EAP development: hazard context and
+timing, vulnerability, responding organizations and coordination,
+past actions and needs, and appeal financing. For each question, we
+compare an answer based on core records with an answer based on the
+same records supplemented by news, weather, or USGS ShakeMap
+footprints.
+
+The report first defines the problem and positions the project
+against related work. It then explains the data sources, graph
+representation, question-answering system, and paired evaluation
+method. Finally, it presents the observed results and discusses
+their limitations.
 
 \section{Problem Statement}
 
-Montandon contains rich crisis and response information, but connecting related records
-and exploring their relationships can be difficult. This project investigates whether a
-graph-based representation and a simple query interface can make that information easier
-to explore. Results and evaluation criteria will be added as the project is scoped.
+Montandon disaster and impact records, together with IFRC GO response
+and appeal records, provide a foundation for answering questions
+relevant to EAP development. However, these core records may not
+contain every detail a question requires. News articles, weather
+data, and spatial footprints may provide missing historical
+context. The central problem is to determine whether access to these
+additional sources actually fills a gap in an answer, rather than
+merely increasing the amount of retrieved information.
+
+This is difficult for two reasons. First, the sources differ in their
+identifiers, spatial and temporal detail, and coverage. Sharing a
+country or hazard does not establish that two records describe the
+same disaster, so connections must preserve their source and the
+basis for each link. Second, even correctly connected evidence may
+repeat core information, be irrelevant to the question, or introduce
+an unsupported claim. An evaluation must therefore distinguish a
+supported improvement in the answer from no substantive change or
+regression.
 
 \section{Related Work}
 
-Crisis risk reduction depends on understanding disaster risk, preparedness, and recovery
-\cite{undrr2015sendai}. Research on emergency social-media messages
-includes filtering, classification, and summarization \cite{imran2015processing}; this
-project instead starts with the curated Montandon data bank and uses external articles as
-additional context. STAC provides a common structure for spatiotemporal metadata
-\cite{ogc2025stac}, which is relevant because Montandon uses a modified STAC approach.
+The Sendai Framework identifies understanding disaster risk and
+strengthening preparedness as priorities \cite{undrr2015sendai}.
+This policy context motivates the use of historical evidence to
+inform disaster preparedness questions.
 
-Adding weather and news to Montandon requires matching records across sources.
-GDIS does this for EM-DAT, adding administrative boundaries and coordinates while
-keeping the original event identifiers \cite{rosvold2021gdis}. Missing locations
-and later EM-DAT updates can leave gaps or mismatches in the joined data.
-EM-DAT itself combines disaster loss reports from multiple sources and documents
-how it selects and checks the figures \cite{delforge2025emdat}. Its uneven
-reporting across countries and years also limits comparisons.
+EM-DAT compiles records of disaster events and their reported
+impacts \cite{delforge2025emdat}. GDIS adds subnational geocoded
+locations to selected EM-DAT events \cite{rosvold2021gdis}.
+The SpatioTemporal Asset Catalog (STAC) standard defines common
+metadata structures for geospatial assets \cite{ogc2025stac}.
+These works help organize disaster and spatial information. Our
+project builds on structured records but asks a different question:
+whether evidence from additional sources improves answers to
+specific preparedness questions.
 
-News can provide both impact figures and relationships between responders.
-Comfort and Haase reconstructed Hurricane Katrina's response network from news
-reports, then examined organizational interactions after communications were
-damaged \cite{comfort2006communication}. Our graph has some similarities
-in spirit, using recorded relationships, shared attributes, and more
-to connect disaster and IFRC response records.
-Li et al. used LLMs and conventional NLP to extract climate impact
-records from online reports \cite{li2024climateimpacts}. They compared three
-models against an existing database and found that accuracy varied by field.
-Our news pipeline currently retrieves and ranks articles; extracting potential
-network relationships extracting facts from them would extend that work.
+Disaster-related text has been used for several purposes. Imran
+et al.\ survey methods for processing social-media messages during
+emergencies \cite{imran2015processing}. Comfort and Haase analyze
+news reports to identify relationships among organizations involved
+in the response to Hurricane Katrina
+\cite{comfort2006communication}. Li et al.\ use language models
+and other natural-language-processing methods to build a database
+of climate-extreme impacts from online text
+\cite{li2024climateimpacts}. In our project, news articles are
+linked to disaster events and retrieved as possible evidence for
+answers. We assess whether they add information relevant to a
+question rather than extracting an organizational network or a
+new impact database from the articles.
 
-The graph also gives an LLM access to records beyond its training data.
-GraphRAG builds its graph from documents and summarizes connected groups of
-entities, reporting more comprehensive answers to wide-ranging questions than
-a conventional RAG baseline \cite{edge2024graphrag}. We build from structured
-records and retrieve through predefined Cypher queries. Generating queries directly
-is another option; Ozsoy et al. assembled 44,387 question-to-Cypher examples and
-improved reference query agreement through fine-tuning \cite{ozsoy2025text2cypher}.
-Our assistant chooses a tool and its arguments, leaving the Cypher fixed.
+Graph-based question answering and the use of retrieved evidence
+provide further context. GraphRAG derives an entity graph from
+documents and uses community summaries to answer questions about
+a text collection \cite{edge2024graphrag}. Ozsoy et al.\ assemble
+natural-language--Cypher examples and evaluate models that generate
+graph queries from questions \cite{ozsoy2025text2cypher}.
 
-That interface can be evaluated using the tasks like those in the Berkeley Function
-Calling Leaderboard: choosing functions, supplying arguments, making several
-calls, and recognizing when no call is needed \cite{patil2025bfcl}. The benchmark
-finds that models still struggle with longer tasks despite strong performance on
-single calls. We plan to test some of these behaviours on Montandon and IFRC GO questions
-and check the resulting answers against the records returned.
+Our graph organizes structured disaster and response records rather
+than deriving an entity graph from documents, and our assistant
+selects predefined graph-query tools instead of generating Cypher
+directly. Chen et al.\ evaluate how language models handle noisy or
+misleading retrieved passages and combine information from multiple
+passages \cite{chen2024rgb}. Their results show that models can
+struggle to use retrieved evidence reliably. Our evaluation compares
+answers based on core Montandon and IFRC GO records with answers
+that add one external source at a time (news, weather, or USGS
+ShakeMap), assessing whether the added source contributes relevant,
+supported information to preparedness answers.
 
 \section{Solution and Methodology}
 
