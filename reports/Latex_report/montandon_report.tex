@@ -346,7 +346,42 @@ The graph represents and links records from the data sources as follows:
 \end{itemize}
 }
 
-\subsection{Gap Analysis Method}
+\subsection{Evidence Retrieval and Answer Generation}
+
+The interactive question-answering assistant can select from
+predefined graph-query tools to search for disaster events, retrieve
+event context, find IFRC GO response records, and, when needed,
+separately retrieve news articles linked to a selected event.
+Tool arguments are checked before the corresponding predefined
+Cypher query is run. The assistant uses the returned records to
+compose an answer.
+
+The paired source-comparison experiment uses a more controlled
+procedure. The program retrieves the evidence from the graph before
+answer generation and supplies the selected records directly to the
+answer model. The model does not make additional tool calls while
+generating either answer. This keeps the comparison focused on the
+information supplied by the added source rather than on differences
+in tool selection.
+
+\subsection{Gap Analysis Design}
+
+For each selected country and hazard type, the evaluation applies
+five fixed question templates concerning: (1) past hazard context
+and timing, (2) vulnerable groups, (3) responding organizations
+and coordination, (4) past actions and reported needs, and
+(5) appeal funding and people targeted. These questions represent
+selected information needs relevant to EAP development rather
+than a complete EAP.
+
+For each pairing and external source, the program retrieves up to
+ten recent disaster records with data from that source, together
+with up to ten relevant IFRC GO response events and their available
+appeals. The same retrieved records are used across the five
+questions for that pairing. Each question receives two answers:
+one based on core Montandon and IFRC GO evidence, and another based
+on the same core evidence plus one external source. News, weather,
+and USGS ShakeMap are tested separately, not added all at once.
 
 \subsection{Evaluation Method}
 
