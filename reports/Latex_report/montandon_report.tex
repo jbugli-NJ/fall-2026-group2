@@ -468,28 +468,38 @@ for ShakeMap.
     \label{fig:report-shakemap}
 \end{figure}
 
-Human review is ongoing. In the preliminary review, one rater
-labeled 49 comparisons: 21 for news and 28 for weather. The human
-and automated labels agreed on 38 pairs (77.6\%). This preliminary
-check did not include ShakeMap comparisons.
+Human review provides a preliminary check on the automated
+judgments. Two project raters reviewed the same 49 comparisons:
+21 for news and 28 for weather. Each rater agreed with the
+automated judge on 38 pairs (77.6\%), while the two raters
+agreed with each other on 35 pairs (71.4\%).
+
+One project rater also reviewed 25 ShakeMap comparisons and
+agreed with the automated judge on 19 pairs (76.0\%).
 
 \subsection{Discussion}
 
-Context and timing had the highest improvement rate for each source.
-Weather measurements and ShakeMap intensity data primarily describe
-physical conditions, which helps explain their contributions to
-these questions. News also improved answers about vulnerable groups,
-responding organizations, and past actions and needs in the evaluated
-sample. Articles can describe affected people and response activities
-that structured records do not fully capture.
+Context and timing had the highest improvement rate within
+each source's evaluation sample. Weather measurements and
+ShakeMap intensity data primarily describe physical conditions,
+which may help explain their contributions to these questions.
+News also improved answers about vulnerable groups, responding
+organizations, and past actions and needs in the evaluated
+sample. Articles can provide details about affected people
+and response activities that structured records do not
+fully capture.
 
-Appeal-financing answers changed little when external sources were
-added. This is consistent with the evaluation design: IFRC GO
-appeals, which provide funding and people-targeted information,
-were already part of the core evidence. The overall improvement
-rates should not be treated as a direct ranking of the three
-sources because each source was evaluated on a different sample of
-country--hazard pairings.
+Improvements in answers about appeal financing were rare
+when external sources were added. This finding is consistent
+with the evaluation design: IFRC GO appeal records, which
+contain funding and target-population information, were
+already included in the core evidence.
+
+Overall improvement rates should not be interpreted as a
+direct ranking of the three sources. Each source was evaluated
+on a different sample of country--hazard pairings, so
+differences in the rates may reflect both the added evidence
+and the composition of the evaluation samples.
 
 \subsection{Limitations}
 
@@ -501,12 +511,15 @@ text were limited; weather summaries required point locations; and
 ShakeMap data covered selected earthquakes. Consequently, the
 observed rates may not generalize to other disasters or questions.
 
-Both answer generation and automated judgment used a language model,
-so the labels may reflect model-specific errors or preferences.
-Human agreement provides a preliminary check, but the 49 reviewed
-pairs were labeled by one project rater rather than EAP
-practitioners. It does not establish that every automated
-improvement label is correct.
+Both answer generation and automated judgment used a language
+model, so the labels may reflect model-specific errors or
+preferences. Human review provides a preliminary check, but
+the reviewed samples remain limited. Two project raters
+reviewed 49 news and weather comparisons, while one reviewed
+25 ShakeMap comparisons. These reviewers were project members
+rather than EAP practitioners. Agreement with their judgments
+does not establish that every automated improvement label
+is correct.
 
 \section{Conclusion}
 
