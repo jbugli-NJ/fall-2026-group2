@@ -406,11 +406,108 @@ of reviewed pairs for which the human and automated labels match.
 
 \section{Results and Discussion}
 
-This section will report the project’s results, figures, and limitations.
+\subsection{Results}
+
+Across six evaluation runs, 530 answer comparisons were attempted
+and 520 received judgments. The ten failed comparisons all concerned
+hazard context and timing; at least one answer in each pair reached
+the output token limit. Table~\ref{tab:report-results} reports the
+improvements among successfully judged comparisons.
+
+\begin{table}[htbp]
+\centering
+\caption{Improved comparisons by question area. Each entry gives
+improved/evaluated comparisons and the improvement rate.}
+\label{tab:report-results}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{Yccc}
+\toprule
+Question area & News & Weather & ShakeMap \\
+\midrule
+Context and timing
+    & 15/26 (57.7\%) & 28/35 (80.0\%) & 34/35 (97.1\%) \\
+Vulnerability
+    & 13/26 (50.0\%) & 1/40 (2.5\%) & 5/40 (12.5\%) \\
+Stakeholders and coordination
+    & 14/26 (53.8\%) & 1/40 (2.5\%) & 2/40 (5.0\%) \\
+Past actions and needs
+    & 9/26 (34.6\%) & 9/40 (22.5\%) & 12/40 (30.0\%) \\
+Appeal financing
+    & 2/26 (7.7\%) & 1/40 (2.5\%) & 0/40 (0.0\%) \\
+\midrule
+Overall
+    & 53/130 (40.8\%) & 40/195 (20.5\%) & 53/195 (27.2\%) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Figures~\ref{fig:report-news-weather} and
+\ref{fig:report-shakemap} show the improvement rates by question
+area. The automated judge classified 72 news, 154 weather, and
+142 ShakeMap comparisons as having no substantive change. It
+identified five regressions for news, one for weather, and none
+for ShakeMap.
+
+\begin{figure}[htbp]
+    \centering
+    \includesvg[width=0.9\linewidth,inkscapelatex=false]
+        {../../benchmarks/gap_analysis/summary}
+    \caption{Improvement rates by question area for news and weather.}
+    \label{fig:report-news-weather}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includesvg[width=0.9\linewidth,inkscapelatex=false]
+        {../../benchmarks/gap_analysis/shakemap/summary}
+    \caption{Improvement rates by question area for USGS ShakeMap.}
+    \label{fig:report-shakemap}
+\end{figure}
+
+Human review is ongoing. In the preliminary review, one rater
+labeled 49 comparisons: 21 for news and 28 for weather. The human
+and automated labels agreed on 38 pairs (77.6\%). This preliminary
+check did not include ShakeMap comparisons.
+
+\subsection{Discussion}
+
+Context and timing had the highest improvement rate for each source.
+Weather measurements and ShakeMap intensity data primarily describe
+physical conditions, which helps explain their contributions to
+these questions. News also improved answers about vulnerable groups,
+responding organizations, and past actions and needs in the evaluated
+sample. Articles can describe affected people and response activities
+that structured records do not fully capture.
+
+Appeal-financing answers changed little when external sources were
+added. This is consistent with the evaluation design: IFRC GO
+appeals, which provide funding and people-targeted information,
+were already part of the core evidence. The overall improvement
+rates should not be treated as a direct ranking of the three
+sources because each source was evaluated on a different sample of
+country--hazard pairings.
+
+\subsection{Limitations}
+
+The five fixed questions represent selected EAP-related information
+needs, not a complete EAP or every possible use of the data. Only
+disasters with a connection to the source being tested could enter
+that source's evaluation sample. News coverage and accessible article
+text were limited; weather summaries required point locations; and
+ShakeMap data covered selected earthquakes. Consequently, the
+observed rates may not generalize to other disasters or questions.
+
+Both answer generation and automated judgment used a language model,
+so the labels may reflect model-specific errors or preferences.
+Human agreement provides a preliminary check, but the 49 reviewed
+pairs were labeled by one project rater rather than EAP
+practitioners. It does not establish that every automated
+improvement label is correct.
 
 \section{Conclusion}
 
-This section will summarize findings and recommended next steps.
+
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
