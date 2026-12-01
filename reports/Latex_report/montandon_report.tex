@@ -9,6 +9,7 @@
 \usepackage{array}
 \usepackage[hidelinks]{hyperref}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 \begin{document}
 
@@ -174,17 +175,36 @@ supported information to preparedness answers.
 
 \section{Solution and Methodology}
 
-This section describes the data sources and will be expanded with feature generation,
-graph construction, and the query setup.
+\subsection{System Overview}
 
+The project follows four stages. First, disaster and response records,
+news, weather, and spatial data are collected and prepared. Second,
+the prepared records are stored in S3 and loaded into a Neo4j graph
+while their source identifiers and provenance are retained. Third,
+the graph is used to retrieve evidence and answer disaster-preparedness
+questions. Finally, a paired comparison examines whether adding one
+source to the core evidence improves the answer to the same question.
+
+Figure~\ref{fig:report-overview} summarizes this workflow. In the
+figure, ``external sources'' means data obtained outside Montandon.
+For the paired comparison, however, Montandon and IFRC GO records
+form the core evidence. News, NASA POWER weather data, and USGS
+ShakeMap footprints are added to that core one source at a time.
+
+\begin{figure}[htbp]
+    \centering
+    \includesvg[width=0.9\linewidth,inkscapelatex=false]
+        {../../research_paper/Latex/fig/figure1_overview}
+    \caption{Workflow from source preparation and graph construction
+    to question answering and paired source comparison.}
+    \label{fig:report-overview}
+\end{figure}
 
 \subsection{Data Sources}
 
-This project combines disaster records obtained through Montandon with
-selected external data sources. Montandon records were obtained through its
-API using a token issued through IFRC GO. Prepared datasets used to build
-the graph are stored in S3 and loaded into Neo4j. The summary below shows
-what each source covers, date range in our project files, and how we access it.
+The table below summarizes the principal data sources used to build
+the graph, the information obtained from each, the dates represented
+in the project data where available, and how each was accessed.
 
 \par\medskip
 \begingroup
@@ -245,6 +265,13 @@ News article metadata; article text is retrieved separately
 from publisher websites &
 \textemdash &
 Account and API key \\
+\addlinespace[0.6em]
+
+\href{https://earthquake.usgs.gov/data/shakemap/}{USGS ShakeMap} &
+Modeled shaking-intensity footprints for selected earthquakes &
+\textemdash &
+USGS event products \\
+
 \bottomrule
 \end{tabularx}
 
@@ -254,13 +281,28 @@ the corresponding provider documentation.
 \par
 \endgroup
 
+\subsection{Graph Model and Source Integration}
 
-\subsection{Neo4j Graph Model}
-% TODO: Add the explanation of the Neo4j node and relationship model.
+The prepared records are loaded into Neo4j, where entities are
+represented as nodes and their connections as relationships.
+Montandon records are represented as \texttt{MontandonItem} nodes
+with \texttt{Event} or \texttt{Impact} labels according to their role.
+An \texttt{IMPACT\_OF} relationship connects an impact to the event
+with the same correlation identifier. Event nodes also connect to
+country, hazard, and start-date nodes. Figure~\ref{fig:report-graph}
+shows the principal links around an event.
 
-\subsection{Source Integration and Graph Links}
+\begin{figure}[htbp]
+    \centering
+    \includesvg[width=0.9\linewidth,inkscapelatex=false]
+        {../../research_paper/Latex/fig/figure2_network}
+    \caption{Graph relationships around a Montandon event. The dashed
+    arrow represents an identifier match used to attach weather
+    properties, not a graph relationship.}
+    \label{fig:report-graph}
+\end{figure}
 
-The graph integrates these sources through the following nodes and relationships:
+The graph represents and links records from the data sources as follows:
 
 {\small
 \setlength{\leftmargini}{1.5em}
@@ -278,13 +320,23 @@ The graph integrates these sources through the following nodes and relationships
     to country, hazard, and date information.
 
     \item \emph{IFRC GO.}
-    \texttt{GOEvent} and \texttt{GOAppeal} nodes represent emergency
-    events and appeals. \texttt{IN\_COUNTRY} and
-    \texttt{FOR\_EVENT} link them to related records.
+    \texttt{GOEvent} and \texttt{GOAppeal} nodes represent response
+    events and appeals. A \texttt{GOEvent} connects to a
+    \texttt{Country} node through \texttt{IN\_COUNTRY}, while a
+    \texttt{GOAppeal} connects to its corresponding \texttt{GOEvent}
+    through \texttt{FOR\_EVENT}.
 
     \item \emph{NASA POWER.}
     Weather records are matched by \texttt{item\_id} and summarized
     as properties on existing \texttt{MontandonItem} nodes.
+
+    \item \emph{Spatial footprints.}
+    CEMS mapping layers and GDACS polygons available through Montandon,
+    together with external USGS ShakeMap data, are represented as
+    \texttt{Footprint} nodes. \texttt{FOOTPRINT\_OF} links each footprint
+    to its corresponding \texttt{Event}. Each node retains source
+    information, summary attributes, and a URL to the spatial data
+    rather than the full GeoJSON geometry.
 
     \item \emph{MEDIA CLOUD.}
     Articles classified as directly covering the same disaster
@@ -295,11 +347,8 @@ The graph integrates these sources through the following nodes and relationships
 }
 
 \subsection{Gap Analysis Method}
-This subsection will describe how disaster questions are constructed and how answers with and without external data are compared.
 
 \subsection{Evaluation Method}
-This subsection will describe the event sample, evaluation criteria, and how the gap-analysis results are checked.
-
 
 \section{Results and Discussion}
 
