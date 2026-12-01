@@ -122,6 +122,12 @@ def test_label_and_resume(
     label.main(argv=['--rater-id', 'reviewer-1'])
     assert json.loads(labels.read_text()) == records
 
+    monkeypatch.setattr(label, 'review_pair', lambda pair: Contribution.IMPROVEMENT)
+    label.main(argv=['--rater-id', 'reviewer-2', '--review-labeled'])
+    assert json.loads(labels.read_text()) == records + [{
+        **records[0], 'rater_id': 'reviewer-2', 'contribution': 'improvement',
+    }]
+
 
 def test_cleanup_before_quitting(
     saved_run: SavedAnalysisRun,

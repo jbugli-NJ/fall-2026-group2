@@ -277,10 +277,11 @@ uv run label-gap-analysis --rater-id jehan
 ```
 
 Unlabeled pairs are shown in random order by default (`--random`).
-Use `--no-random` to review them in results-file order.
-
-Labels save to `human_judgments.json` beside the results, with one judgment per pair.
 Each new judgment records `--rater-id`; this flag is required.
+Use `--no-random` to review them in results-file order.
+Use `--review-labeled` to instead review existing labeled pairs that the given rater ID has not yet labeled.
+
+Labels save to `human_judgments.json` beside the results, with one judgment per pair per rater.
 On startup, labels for pairs no longer present in the results (or with a dated rubric) are deleted.
 `human_judgments.svg` shows human vs. LLM judging comparison.
 
