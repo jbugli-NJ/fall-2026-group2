@@ -360,9 +360,11 @@ answers:
 \end{enumerate}
 
 For each country and hazard pairing, the pipeline retrieves up to 10 recent disaster records
-that have associated external data as well as up to 10 IFRC GO response events with appeals.
+that have associated external data as well as up to 10 IFRC GO response events
+and their associated appeals.
 
-The retrieved data remains consistent across all evaluated questions for the given pairing.
+The retrieved data remains consistent across all evaluated questions for the given pairing and source.
+Both answers are generated directly from the supplied records.
 
 \subsection{Contribution Categories}
 
@@ -371,14 +373,14 @@ The rubric assigns one of three categories:
 \begin{itemize}
     \item \texttt{improvement}: external evidence answers a previously unanswered part of the question
     or provides a useful correction or qualification.
-    \item \texttt{no\_change}: external evidence does not result in a a substantive change.
-    \item \texttt{regression}: the external evidence introduces an unsupported claim,
-    contradicts Montandon records, or loses a relevant supported finding.
+    \item \texttt{no\_change}: external evidence does not result in a substantive change.
+    \item \texttt{regression}: the answer with external evidence introduces an unsupported claim,
+    contradicts the supplied evidence, or loses a relevant supported finding.
 \end{itemize}
 
 The judge is prompted to prioritize regressions over useful additions.
 For each source and question type, the improvement rate is calculated
-by dividing comparisons labeled \texttt{improvement} with the total evaluated comparisons.
+by dividing the number of comparisons labeled \texttt{improvement} by the total evaluated comparisons.
 Failures are recorded separately and excluded.
 
 \subsection{Human Evaluation}
@@ -410,7 +412,7 @@ Each run applied the five question templates to the following country and hazard
 Pairings were selected with stored data from the respective external
 source required, up to a limit of 20, with no explicit date bounds.
 
-Within each source, both runs used the same questions and retrieved records.
+Within each source, both runs generated answers to the same questions using the same retrieved records.
 The sources cover different samples of country and hazard pairings.
 
 All runs for a given source are combined for reported results.
@@ -435,8 +437,8 @@ with setup utilities available in the codebase for filling out an instance from 
 Of 530 attempted comparisons, 520 received judgments: 130 for news, 195 for weather,
 and 195 for ShakeMap.
 
-Ten comparisons failed because at least one answer reached the output token limit
-(as opposed to a failure in the judgement stage).
+Ten comparisons, all for context and timing questions, failed during answer generation
+because at least one answer reached the output token limit.
 
 Figs.~\ref{fig:gap-news-weather} and~\ref{fig:gap-shakemap} show improvement rates by question area.
 
@@ -483,13 +485,31 @@ Financing questions showed little improvement with any source.
 The judge labeled 72 news, 154 weather, and 142 ShakeMap comparisons as no change.
 It identified five regressions with news, one with weather, and none with ShakeMap.
 
-One human rater reviewed 49 comparisons: 21 for news and 28 for weather.
+Human review is ongoing.
+The preliminary results cover 49 comparisons reviewed by one rater: 21 for news and 28 for weather.
 The rater agreed with the automated judge on 38 pairs (77.6\%).
 
 \section{Discussion}
 
-% Interpret source contributions by question type using the final
-% results and representative retrieved evidence.
+The results suggest that external source selection should depend on the question being asked.
+Weather and ShakeMap data contributed mainly to context and timing questions,
+while news also contributed to questions about vulnerable groups and responding organizations.
+This pattern is consistent with the information each source contains;
+weather measurements and shaking intensity describe physical conditions,
+while news can describe people's experiences and response activities.
+
+For EAP development, the historical evidence needs to inform decisions about
+who should receive assistance, which organizations could provide it, and what actions to take.
+Accounts of who was affected by past disasters and how organizations responded
+can help connect hazard context to these planning decisions.
+News improved answers about vulnerable groups, responding organizations, and past actions and needs
+in the evaluated sample, suggesting that narrative accounts can supply some of this evidence.
+
+The financing question can be viewed as a control within this evaluation.
+IFRC GO appeals in the core records provide the funding amounts and people targeted that the question asks for.
+Low improvement rates are therefore expected, particularly for weather and ShakeMap data,
+though news articles could conceivably provide relevant context.
+Limited improvements match expectations in this case.
 
 \subsection{Limitations}
 
@@ -556,10 +576,73 @@ Raters likely hold varied interpretations of the improvement threshold.
 This means that even human ratings don't confirm beyond doubt that an improvement is legitimate;
 instead, they provide some reassurance that LLM judgements are generally aligned with the raters' opinions.
 
+\subsection{Future Work}
+
+\subsubsection{Neo4j Network Utility}
+
+The network itself warrants further study, particularly the links based on descriptions, keywords, and impacts.
+Examining groups of connected records could reveal how these similarities relate to hazard type,
+geography, or the source that produced the records.
+Such analysis would also help determine whether following these links is useful for finding comparable disasters.
+
+During research work, a chatbot was developed with templated Cypher queries as tools;
+this could be explored further as a way to leverage relationships, potentially comparing that against other tool structures.
+This could give a broader picture of the Montandon data bank's usefulness and other external source additions
+that the EAP-centric design may not capture properly.
+
+\subsubsection{Cloud Setup}
+
+The university AWS environment shaped the implementation through restrictions on services and model access.
+Data preparation and inference used cloud resources, while the Neo4j database and query interface ran locally.
+Hosting these components together would make the system easier to share and use in practice.
+Scheduled collection and graph updates could keep that dataset current as new records become available.
+
+\subsubsection{LLM Selection}
+
+Research centered around smaller local LLMs and Sonnet 4.5 through AWS Bedrock.
+Broader API access would allow the project to test newer models alongside those available during development.
+The saved questions and evidence provide a common basis for comparing their answers,
+including whether the source contributions observed here persist across models.
+
+Model choice also deserves attention in judging.
+Having several models judge the same answer pairs, including pairs generated by other model families,
+could show where their assessments agree and where they differ.
+
+\subsubsection{Gap Analysis Evaluations}
+
+This evaluation added one external source at a time.
+Future work could test combinations of sources, given the different information each contributed.
+For example, weather or shaking data may help explain the conditions surrounding a disaster,
+with news adding accounts of who was affected and how organizations responded.
+The same paired comparisons can be used to examine what a second source adds to an answer.
+
+Footprints also provide a starting point for studying exposure.
+Adding population and infrastructure data would allow spatial comparisons between hazard areas, settlements, and services.
+This offers a way to investigate who and what may be exposed within a hazard area,
+building on the vulnerability questions used here.
+
+Testing the system during EAP development would bring the evaluation closer to its intended use.
+Practitioners could use it to research historical hazards, vulnerability, and past responses
+while preparing an EAP, then assess the evidence it supplied and the work involved in using it.
+Their experience would help identify useful changes to the questions, retrieval tools, and available sources.
+Other question sets could explore uses of Montandon such as reviewing past responses
+or comparing reported impacts across disasters.
+
 \section{Conclusion}
 
-% Add the main findings and their implications after the final results
-% and discussion are established.
+This project developed a working system for bringing Montandon disaster records together with
+response information, news, weather, and spatial footprints to support preparedness questions.
+
+The graph provides a baseline for connecting and querying this combined dataset,
+while the gap analysis evaluation design creates a framework for evaluating new source additions.
+Together, they create a platform for continued study on information gaps relative to user questions.
+
+The evaluation found that external evidence improved answers selectively, with gains concentrated in particular question areas.
+Weather and ShakeMap data contributed most consistently to historical hazard context,
+while news also helped answer questions about vulnerable groups, organizations, and past actions and needs.
+Financing questions saw little additional benefit across the selected sources, meeting expectations.
+The findings suggest that the usefulness of the combined dataset depends on how well it covers
+the different kinds of evidence needed for preparedness.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
