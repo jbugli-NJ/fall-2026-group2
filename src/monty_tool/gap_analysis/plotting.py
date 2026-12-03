@@ -87,7 +87,7 @@ def build_summary_plot(summary: list[ModelSummary]) -> Figure:
     figure = Figure(figsize=(13, height))
     axes = figure.subplots()
     figure.subplots_adjust(
-        left=0.13,
+        left=0.20,
         right=0.79,
         top=1 - 0.7 / height,
         bottom=bottom_space / height,
