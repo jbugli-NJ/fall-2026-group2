@@ -12,14 +12,14 @@ import pytest
 from monty_tool.gap_analysis import run, storage
 from monty_tool.gap_analysis.retrieval import DISASTER_LIMIT
 from monty_tool.gap_analysis.schemas import (
-    AnswerAttempt, SavedAnalysisRun, SavedAnswerAttempt, SavedPairedResult,
+    AnswerAttempt, SavedAnalysisRun, SavedAnswerAttempt,
 )
 
 
 # Fixtures
 
 @pytest.fixture
-def answer_bucket(monkeypatch):
+def answer_bucket(monkeypatch: pytest.MonkeyPatch) -> Mock:
     """
     Mock the configured S3 bucket.
     """
@@ -28,27 +28,6 @@ def answer_bucket(monkeypatch):
     monkeypatch.setattr(storage, 'get_env_bucket_name', lambda: 'test-bucket')
     monkeypatch.setattr(storage, 'get_env_bucket_prefix', lambda: 'test-owner/')
     return bucket
-
-
-@pytest.fixture
-def saved_pair(pair):
-    """
-    Provide a source comparison with archived answer references for summary tests.
-    """
-    record = SavedAnswerAttempt(
-        answer_s3_uri='s3://test-bucket/answers/answer.txt',
-        input_tokens=0, output_tokens=0,
-        duration_seconds=0,
-    )
-    return SavedPairedResult(
-        external_source=pair.external_source,
-        question=pair.question,
-        selection=pair.selection,
-        evidence_s3_uri=pair.evidence_s3_uri,
-        core=record,
-        external=record,
-        contribution=pair.contribution,
-    )
 
 
 # Tests
