@@ -396,10 +396,10 @@ and the automated label is revealed after the reviewer's submission.
 The tool draws from successfully judged comparisons and randomizes their review order by default.
 Each label is saved with a rater ID.
 
-Agreement with the automated judge is calculated as the proportion of reviewed comparisons
-with the same category assignment.
-For news and weather, two raters labeled the same comparisons. Agreement between them, and between each rater and the judge,
-is also reported as Cohen's $\kappa$, which discounts agreement expected by chance.
+Three project members participated in the review, with two members
+independently labeling each sampled answer pair. Agreement with the
+automated judge is measured across individual human ratings, while
+agreement between the two human reviewers is measured across answer pairs.
 
 \section{Experimental Setup}
 
@@ -480,13 +480,11 @@ Financing questions showed little improvement with any source.
 The judge labeled 72 news, 154 weather, and 142 ShakeMap comparisons as no change.
 It identified five regressions with news, one with weather, and none with ShakeMap.
 
-Two raters each reviewed the same 49 comparisons: 21 for news and 28 for weather.
-Each rater agreed with the automated judge on 38 pairs (77.6\%; $\kappa = 0.53$ and $0.57$).
-The raters agreed with each other on 35 pairs (71.4\%; $\kappa = 0.47$).
-In 13 of the 14 disagreements, one rater labeled no change where the other labeled an improvement or regression.
-
-One rater also reviewed 25 ShakeMap comparisons and agreed with the judge on 19 (76.0\%; $\kappa = 0.55$).
-All six disagreements were improvements that the judge labeled as no change.
+Three project members independently labeled 74 sampled answer pairs
+(21 news, 28 weather, and 25 ShakeMap), with two reviewers per pair.
+Human labels agreed with the automated judge in 112 of 148 ratings
+(75.7\%), while the two reviewers agreed with each other on
+53 of 74 pairs (71.6\%).
 
 \section{Discussion}
 
