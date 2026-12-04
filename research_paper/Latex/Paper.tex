@@ -442,21 +442,14 @@ and 195 for ShakeMap.
 Ten comparisons, all for context and timing questions, failed during answer generation
 because at least one answer reached the output token limit.
 
-Figs.~\ref{fig:gap-news-weather} and~\ref{fig:gap-shakemap} show improvement rates by question area.
-
-% TODO: Replace these two figures with one combined figure for news, weather, and ShakeMap.
-\begin{figure*}[!t]
-    \centering
-    \includesvg[width=\textwidth,inkscapelatex=false,inkscapename=gap-news-weather]{../../benchmarks/gap_analysis/summary}
-    \caption{Answer improvement rates by question area for news and weather across all runs.}
-    \label{fig:gap-news-weather}
-\end{figure*}
+Fig.~\ref{fig:gap-results} shows improvement rates by question area for news, weather,
+and ShakeMap footprints.
 
 \begin{figure*}[!t]
     \centering
-    \includesvg[width=\textwidth,inkscapelatex=false,inkscapename=gap-shakemap]{../../benchmarks/gap_analysis/shakemap/summary}
-    \caption{Answer improvement rates by question area for ShakeMap footprints across all runs.}
-    \label{fig:gap-shakemap}
+    \includesvg[width=\textwidth,inkscapelatex=false,inkscapename=gap-results]{../../benchmarks/gap_analysis/summary}
+    \caption{Answer improvement rates by question area for news, weather, and ShakeMap footprints across all runs.}
+    \label{fig:gap-results}
 \end{figure*}
 
 \begin{table*}[!t]
