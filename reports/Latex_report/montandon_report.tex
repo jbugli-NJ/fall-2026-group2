@@ -442,8 +442,7 @@ Overall
 \end{tabularx}
 \end{table}
 
-Figures~\ref{fig:report-news-weather} and
-\ref{fig:report-shakemap} show the improvement rates by question
+Figure~\ref{fig:report-gap-results} shows the improvement rates by question
 area. The automated judge classified 72 news, 154 weather, and
 142 ShakeMap comparisons as having no substantive change. It
 identified five regressions for news, one for weather, and none
@@ -451,21 +450,10 @@ for ShakeMap.
 
 \begin{figure}[htbp]
     \centering
-    \includesvg[width=0.8\linewidth,inkscapelatex=false]
+    \includesvg[width=0.8\linewidth,inkscapelatex=false,inkscapename=report-gap-results]
         {../../benchmarks/gap_analysis/summary}
-    \caption{Improvement rates by question area for news and weather.}
-    \label{fig:report-news-weather}
-\end{figure}
-
-\begin{figure}[htbp]
-    \centering
-    \includesvg[
-        width=0.8\linewidth,
-        inkscapelatex=false,
-        inkscapename=report-shakemap-summary
-    ]{../../benchmarks/gap_analysis/shakemap/summary}
-    \caption{Improvement rates by question area for USGS ShakeMap.}
-    \label{fig:report-shakemap}
+    \caption{Improvement rates by question area for news, weather, and USGS ShakeMap.}
+    \label{fig:report-gap-results}
 \end{figure}
 
 Human review provides a preliminary check on the automated
