@@ -232,6 +232,22 @@ outputs/
 /research_paper/Latex/Paper.log
 /research_paper/Latex/Paper.out
 /research_paper/Latex/Paper.synctex.gz
+/research_paper/Latex/Paper.toc
 /research_paper/Latex/Paper.w18
 /research_paper/Latex/svg-inkscape/
 /research_paper/Latex/fig/*.pdf
+
+# Generated capstone report files
+/reports/Latex_report/montandon_report.pdf
+/reports/Latex_report/montandon_report.aux
+/reports/Latex_report/montandon_report.bbl
+/reports/Latex_report/montandon_report.blg
+/reports/Latex_report/montandon_report.fdb_latexmk
+/reports/Latex_report/montandon_report.fls
+/reports/Latex_report/montandon_report.log
+/reports/Latex_report/montandon_report.out
+/reports/Latex_report/montandon_report.synctex.gz
+/reports/Latex_report/montandon_report.toc
+/reports/Latex_report/montandon_report.w18
+/reports/Latex_report/svg-inkscape/
+/reports/Latex_report/fig/*-eps-converted-to.pdf
