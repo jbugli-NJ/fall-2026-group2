@@ -99,11 +99,10 @@ For execution, obtain a personal [Media Cloud API key](https://www.mediacloud.or
 and set `MEDIACLOUD_API_KEY` locally.
 
 Find source collection IDs in the [Media Cloud Directory](https://www.mediacloud.org/media-cloud-directory).
-For example, `34412234` selects US National news sources. A collection selects
-publishers, not event locations. The same selected collections are used for
-every event in a run; repeat `--media-collection-id` for broader coverage.
+For example, `34412234` selects US National news sources. A collection selects publishers, not event locations.
+The same selected collections are used for every event in a run; repeat `--media-collection-id` for broader coverage.
 
-This example previews planned searches for GDACS events in the date range, using US National news sources. It is an example of the CLI workflow, not a global news collection.
+This example previews planned searches for GDACS events in the date range, using US National news sources:
 
 ```bash
 uv run python -m monty_tool.news.cli --dry-run \
@@ -111,14 +110,15 @@ uv run python -m monty_tool.news.cli --dry-run \
   --start-date 2025-01-01 --end-date 2025-06-01 \
   --media-collection-id 34412234
 ```
-`--dry-run` reads the disaster data and shows planned searches without making
-Media Cloud requests or saving results. To collect and classify, use `--execute`
-instead and supply a Qwen `--model` and a run-wide `--request-limit`.
-Each disaster gets one search page of up to 100 candidates and up to three article-fetch
-attempts; override the latter with `--max-body-attempts`. Empty searches count toward
-the request limit. Use `--random` to search disasters in random order.
-Add `--s3-upload` to reuse matching S3 snapshots and upload new results;
-otherwise results are saved locally. Use `--refresh` to recollect an event's snapshot.
+
+`--dry-run` reads the disaster data and shows planned searches without making Media Cloud requests or saving results.
+To collect and classify, use `--execute` instead and supply a Qwen `--model` and a run-wide `--request-limit`.
+
+Each disaster gets one search page of up to 100 candidates and up to three article-fetch attempts;
+override the latter with `--max-body-attempts`. Empty searches count toward the request limit.
+Use `--random` to search disasters in random order.
+Add `--s3-upload` to reuse matching S3 snapshots and upload new results; otherwise, results are saved locally.
+Use `--refresh` to recollect an event's snapshot.
 
 Choose collection IDs that cover the events of interest: the US collection
 alone does not provide global publisher coverage. If the raw input is a
