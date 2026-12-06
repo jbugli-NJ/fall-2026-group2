@@ -24,8 +24,8 @@
     \vspace{1.5cm}
     %%%PROJECT TITLE
     {\huge\bfseries
-    Assessing How External Data Address Information Gaps in
-    Montandon-Based Disaster Preparedness Question Answering
+    Evaluating Disaster Preparedness Benefits from Integrating
+    External Sources with the Montandon Global Crisis Data Bank
     \par}
     \vspace{1.8cm}
     %%%AUTHORS
@@ -33,7 +33,7 @@
     \vspace{0.7cm}
     %%%SUPERVISOR
     {\large Supervised by Amir Jafari\par}
-    \vspace{1.3cm} 
+    \vspace{1.3cm}
 \begin{minipage}{0.82\textwidth}
     \centering
     \textbf{Abstract}
@@ -50,9 +50,9 @@
     response information and selected external sources. For five
     questions relevant to Early Action Protocol (EAP) development, we
     compare answers generated from core records with answers generated
-    from the same records plus one external source at a time. Of the 520 
-    judged answer comparisons, 53 of 130 news comparisons (40.8\%), 
-    40 of 195 weather comparisons (20.5\%), and 53 of 195 USGS ShakeMap comparisons 
+    from the same records plus one external source at a time. Of the 520
+    judged answer comparisons, 53 of 130 news comparisons (40.8\%),
+    40 of 195 weather comparisons (20.5\%), and 53 of 195 USGS ShakeMap comparisons
     (27.2\%) were classified as improvements. The sources were most useful for
     questions about hazard context and timing, while they rarely added
     information to financing answers. These rates describe different
@@ -60,8 +60,8 @@
     ranking of the sources.
 \end{minipage}
 \vfill
-% Bottom of the page    
-    \end{titlepage}    
+% Bottom of the page
+    \end{titlepage}
     \tableofcontents
     \newpage
 % -------------------------------------------------------------------------------
@@ -402,14 +402,16 @@ separately and excluded from this calculation.
 Human reviewers also label a sample of answer pairs using the same
 three categories. They submit their labels before seeing the
 automated judge's decisions. Agreement is measured as the proportion
-of reviewed pairs for which the human and automated labels match.
+of human ratings for which the human and automated labels match.
 
 \section{Results and Discussion}
 
 \subsection{Results}
 
-Across six evaluation runs, 530 answer comparisons were attempted
-and 520 received judgments. The ten failed comparisons all concerned
+Across six evaluation runs (two per external source), 530 answer
+comparisons were attempted and 520 received judgments. For each source,
+both runs used the same country–hazard pairings and five question templates.
+The ten failed comparisons all concerned
 hazard context and timing; at least one answer in each pair reached
 the output token limit. Table~\ref{tab:report-results} reports the
 improvements among successfully judged comparisons.
@@ -456,14 +458,11 @@ for ShakeMap.
     \label{fig:report-gap-results}
 \end{figure}
 
-Human review provides a preliminary check on the automated
-judgments. Two project raters reviewed the same 49 comparisons:
-21 for news and 28 for weather. Each rater agreed with the
-automated judge on 38 pairs (77.6\%), while the two raters
-agreed with each other on 35 pairs (71.4\%).
-
-One project rater also reviewed 25 ShakeMap comparisons and
-agreed with the automated judge on 19 pairs (76.0\%).
+Human review provides a preliminary check on the automated judgments.
+Three project members independently labeled 74 sampled answer pairs
+(21 news, 28 weather, and 25 ShakeMap), with two reviewers per pair.
+Human labels agreed with the automated judge in 112 of 148 ratings
+(76\%), while the reviewers agreed with each other on 53 of 74 pairs (71.6\%).
 
 \subsection{Discussion}
 
@@ -501,13 +500,11 @@ observed rates may not generalize to other disasters or questions.
 
 Both answer generation and automated judgment used a language
 model, so the labels may reflect model-specific errors or
-preferences. Human review provides a preliminary check, but
-the reviewed samples remain limited. Two project raters
-reviewed 49 news and weather comparisons, while one reviewed
-25 ShakeMap comparisons. These reviewers were project members
-rather than EAP practitioners. Agreement with their judgments
-does not establish that every automated improvement label
-is correct.
+preferences. Human review provides a preliminary check,
+but it covered only 74 sampled answer pairs, each reviewed
+by two project members. The reviewers were not EAP practitioners,
+so agreement with their judgments does not establish that every automated
+improvement label is correct.
 
 \section{Conclusion}
 
