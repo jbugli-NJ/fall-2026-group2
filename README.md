@@ -91,6 +91,38 @@ Omitting `--collection` refreshes all Montandon collections. The flag accepts
 multiple collection IDs. `--no-geometry` produces `.nogeom.jsonl.gz` files;
 `--no-upload` keeps the downloaded files locally.
 
+The graph and footprint workflows below use these collections:
+
+- `emdat-events`
+- `emdat-impacts`
+- `gdacs-events`
+- `ifrcevent-events`
+- `ifrcevent-impacts`
+- `cems-response`
+- `gdacs-hazards`
+- `usgs-events`
+
+Saves with geometry are required for weather collection and footprints, especially `gdacs-hazards`.
+
+### Footprint data
+
+While optional for certain steps below, ShakeMap footprint data must be updated for gap analysis pipelines and more.
+
+The following collections are included:
+- CEMS (`cems-response`)
+- GDACS (`gdacs-hazards`)
+- USGS (`usgs-events`)
+
+Provided that raw data has been updated for these collections (with geometry enabled), footprint data is retrieved via:
+```bash
+uv run update-footprint-data
+```
+
+Note that the USGS process links to an external data source, while CEMS and GDACS build footprint data with Montandon records.
+
+ShakeMaps link to GDACS and EM-DAT quakes by time and distance (see
+[quake_links.py](src/monty_tool/geo/quake_links.py)), since Montandon's USGS events rarely have usable country codes.
+
 ### Collecting Media Cloud news from S3 disaster records
 
 The news collector reads `<AWS_BUCKET_PREFIX>/raw/<collection>.jsonl.gz` from
@@ -148,15 +180,20 @@ Complete the [Neo4j setup](#neo4j) and use the [AWS and S3 settings](#aws-and-s3
 
 ```bash
 export AWS_BUCKET="my-bucket"
-AWS_BUCKET_PREFIX="team/weather-test" uv run update-network-node-data
+export AWS_BUCKET_PREFIX="team/weather-test"
+uv run update-network-node-data
 ```
 
 `setup_network` downloads that node data and rebuilds the local Neo4j graph.
 Use carefully because this clears the existing local graph before loading new data.
 This must be run after the initial Docker compose step to set up the Neo4j instance.
 
+When including footprint data, run that update process prior to network setup.
+
 ```bash
-AWS_BUCKET_PREFIX="team/weather-test" uv run setup-network
+export AWS_BUCKET_PREFIX="team/weather-test"
+uv run update-footprint-data # Optional based on use case
+uv run setup-network
 ```
 
 Use the same bucket and prefix when generating and loading node data. For example,
@@ -215,15 +252,47 @@ raw bytes, including whitespace. The hash covers the entire file even when runs 
 
 ## Gap analysis
 
+### Data requirements
+
+- **News (`news`):** Follow the [Media Cloud workflow](#collecting-media-cloud-news-from-s3-disaster-records).
+- **Weather (`weather`):** Use existing S3 data or follow the [NASA POWER workflow](#updating-nasa-power-data-in-s3).
+- **Footprints (`shakemap_footprints`):** Follow the [footprint workflow](#footprint-data).
+
+### Running evaluations
+
 A draft pipeline is available to compare answer coverage using Montandon alone vs. stored external data sources.
+
+The following sample command runs evaluations using Sonnet 4.5 to answer and judge with news as the external source:
 
 ```bash
 uv run run-gap-analysis \
-  --answer-model Qwen/Qwen3-1.7B \
+  --answer-model bedrock \
   --judge-model bedrock \
-  --country-code JPN --hazard-name Earthquake \
-  --from-date 2000-01-01 --to-date 2025-12-31 --limit 1
+  --external-sources "news" \
+  --limit 20
 ```
+
+To restrict the sample, append filters such as `--country-code JPN --hazard-name Earthquake`
+and `--from-date 2000-01-01 --to-date 2025-12-31` to the command.
+
+The accepted external sources are `news`, `weather`, and `shakemap_footprints`.
+To reproduce the saved evaluations' configuration, run each source separately with
+Sonnet 4.5 and a limit of 20 country and hazard pairs:
+
+```bash
+for source in news weather shakemap_footprints; do
+  uv run run-gap-analysis \
+    --answer-model bedrock \
+    --judge-model bedrock \
+    --external-sources "$source" \
+    --limit 20
+done
+```
+
+Separate invocations select eligible country and hazard pairs for each source.
+Selecting all three sources together (also the default when `--external-sources` is omitted)
+requires evidence for all three, restricting the eligible pairs.
+Selected pairs depend on data currently loaded into the graph.
 
 Choose local models or `bedrock` independently for answering and judging.
 Edit questions in [templates.py](src/monty_tool/gap_analysis/templates.py).
@@ -251,11 +320,7 @@ Outputs accumulate under `benchmarks/gap_analysis/`:
 
 Summaries use the current rubric version and answering/judging model combinations.
 
-USGS ShakeMap runs are saved separately under `benchmarks/gap_analysis/shakemap/`.
-ShakeMaps link to GDACS and EM-DAT quakes by time and distance (see
-[quake_links.py](src/monty_tool/geo/quake_links.py)), since Montandon's USGS events rarely have usable country codes.
-To rebuild them, put an M5.5+ `usgs-events.jsonl.gz` in the raw folder, then run
-`update-footprint-data` and `setup-network` before `run-gap-analysis --external-sources shakemap_footprints`.
+### Cost estimation
 
 To estimate the cost of the saved Sonnet 4.5 runs:
 
@@ -266,11 +331,9 @@ uv run -m monty_tool.gap_analysis.cost
 This prints separate costs for core answers, external answers, and judging across all saved runs.
 These are estimated based on token counts and existing Bedrock API documentation.
 
-Answer text is uploaded to the selected bucket/prefix under `gap_analysis/answers/*.txt`.
-Retrieved records are saved under `gap_analysis/evidence/*.json` for human review.
-Bucket paths are saved in the committed JSON file for potential reference.
+### Hand-labeling results
 
-Hand-label judged pairs in the terminal with:
+Hand-label judged pairs in the terminal using the following command (replacing with a custom ID):
 ```bash
 uv run label-gap-analysis --rater-id jehan
 ```
