@@ -59,7 +59,6 @@ aws sso login --use-device-code --no-browser
 
 ### AWS and S3 settings
 
-Make sure AWS credentials are available to the CLI and boto3; see [AWS credentials](#aws-credentials) below.
 Data tools use a shared S3 bucket and prefix. The examples below use these defaults, which are also present in the code:
 
 `AWS_BUCKET`: `dats-capstone`
@@ -226,7 +225,7 @@ When including footprint data, run that update process prior to network setup.
 
 ```bash
 export AWS_BUCKET_PREFIX="shared/group2/"
-uv run update-footprint-data # Optional based on use case
+uv run update-footprint-data # Optional by use case if not completed earlier
 uv run setup-network
 ```
 
@@ -287,6 +286,8 @@ raw bytes, including whitespace. The hash covers the entire file even when runs 
 ## Gap analysis
 
 ### Data requirements
+
+Complete the [network setup](#building-a-local-network-from-s3-data) after preparing the sources below.
 
 - **News (`news`):** Follow the [Media Cloud workflow](#collecting-media-cloud-news-from-s3-disaster-records).
 - **Weather (`weather`):** Use existing S3 data or follow the [NASA POWER workflow](#updating-nasa-power-data-in-s3).
