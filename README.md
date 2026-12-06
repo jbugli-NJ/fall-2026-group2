@@ -171,6 +171,18 @@ uv run update-nasa-power-data
 
 Use `--from-date YYYY-MM-DD --to-date YYYY-MM-DD` to filter selected records by start date.
 
+### Updating IFRC GO data in S3
+
+GO events and appeals are separate from the Montandon collections and required for building the network.
+With the [AWS settings](#aws-and-s3-settings) configured, run:
+
+```bash
+uv run update-go-data
+```
+
+This downloads public GO records to `data/go/` and uploads them to `<prefix>/go/event.jsonl.gz` and `<prefix>/go/appeal.jsonl.gz` in `AWS_BUCKET`.
+The endpoints are publicly accessible (no authentication required).
+
 ### Building a local network from S3 data
 
 Tools are available to populate the local Neo4j instance with saved data in an S3 bucket.
