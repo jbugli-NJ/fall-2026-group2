@@ -234,6 +234,8 @@ set `export AWS_BUCKET_PREFIX="shared/group2/"` before running both commands.
 
 ## Demo app
 
+![Demo of the chatbot answering a question about floods in Nepal](demo/fig/chatbot_nepal_flood_example.webp)
+
 The Streamlit demo in [`demo/`](demo/) answers questions with the assistant and shows
 each graph query it ran, with its arguments and returned rows, and the record IDs
 behind the answer. Run it from the repository root so it picks up
