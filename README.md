@@ -39,19 +39,39 @@ Other tools include:
 This project uses `nbstripout` in development dependencies, enforcing it in `.gitattributes` so that notebook outputs are not committed.
 Set this up locally with `uv run nbstripout --install` to activate the output filter after syncing.
 
+### AWS credentials
+
+Install the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
+The most convenient approach is to configure the default profile using information available in the console.
+Review [SSO configuration documentation](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html) for assistance.
+```bash
+aws configure sso --profile default
+aws sso login
+```
+
+Run `aws sso login` again when the session expires.
+On a headless machine, use device authorization and open the URL on a device with a browser;
+these flags can also be used for initial configuration:
+
+```bash
+aws sso login --use-device-code --no-browser
+```
+
 ### AWS and S3 settings
 
-Data tools use a shared S3 bucket and prefix. Configure these before running them:
+Data tools use a shared S3 bucket and prefix. The examples below use these defaults, which are also present in the code:
 
-1. Set `AWS_BUCKET` in the environment to point at the target bucket (likely `dats-capstone`)
-2. Set `AWS_BUCKET_PREFIX` to your S3 folder prefix, such as `my.name@example.com/` or `team/weather-test/`
-3. Make sure AWS credentials are available to the CLI and boto3
+`AWS_BUCKET`: `dats-capstone`
+`AWS_BUCKET_PREFIX`: `shared/group2/`
+
+
+Set `AWS_BUCKET` and `AWS_BUCKET_PREFIX` in the environment to use a different location.
 
 S3 folders are object key prefixes. Surrounding whitespace and slashes are trimmed,
-and one trailing slash is added; nested paths are supported. If `AWS_BUCKET_PREFIX`
-is unset, blank, or only slashes, the tools log a warning and fall back to
-`shared/group2/`. Set it before launching a tool because paths are resolved
-when the shared resources module loads. `AWS_BUCKET` still defaults to `dats-capstone`.
+and one trailing slash is added; nested paths are supported.
+
+If `AWS_BUCKET_PREFIX` is unset, blank, or only slashes, the tools log a warning and fall back to `shared/group2/`.
+`AWS_BUCKET` still defaults to `dats-capstone`.
 
 ### Bedrock authentication
 
@@ -91,6 +111,38 @@ Omitting `--collection` refreshes all Montandon collections. The flag accepts
 multiple collection IDs. `--no-geometry` produces `.nogeom.jsonl.gz` files;
 `--no-upload` keeps the downloaded files locally.
 
+The graph and footprint workflows below use these collections:
+
+- `emdat-events`
+- `emdat-impacts`
+- `gdacs-events`
+- `ifrcevent-events`
+- `ifrcevent-impacts`
+- `cems-response`
+- `gdacs-hazards`
+- `usgs-events`
+
+Saves with geometry are required for weather collection and footprints, especially `gdacs-hazards`.
+
+### Footprint data
+
+While optional for certain steps below, ShakeMap footprint data must be updated for gap analysis pipelines and more.
+
+The following collections are included:
+- CEMS (`cems-response`)
+- GDACS (`gdacs-hazards`)
+- USGS (`usgs-events`)
+
+Provided that raw data has been updated for these collections (with geometry enabled), footprint data is retrieved via:
+```bash
+uv run update-footprint-data
+```
+
+Note that the USGS process links to an external data source, while CEMS and GDACS build footprint data with Montandon records.
+
+ShakeMaps link to GDACS and EM-DAT quakes by time and distance (see
+[quake_links.py](src/monty_tool/geo/quake_links.py)), since Montandon's USGS events rarely have usable country codes.
+
 ### Collecting Media Cloud news from S3 disaster records
 
 The news collector reads `<AWS_BUCKET_PREFIX>/raw/<collection>.jsonl.gz` from
@@ -99,11 +151,10 @@ For execution, obtain a personal [Media Cloud API key](https://www.mediacloud.or
 and set `MEDIACLOUD_API_KEY` locally.
 
 Find source collection IDs in the [Media Cloud Directory](https://www.mediacloud.org/media-cloud-directory).
-For example, `34412234` selects US National news sources. A collection selects
-publishers, not event locations. The same selected collections are used for
-every event in a run; repeat `--media-collection-id` for broader coverage.
+For example, `34412234` selects US National news sources. A collection selects publishers, not event locations.
+The same selected collections are used for every event in a run; repeat `--media-collection-id` for broader coverage.
 
-This example previews planned searches for GDACS events in the date range, using US National news sources. It is an example of the CLI workflow, not a global news collection.
+This example previews planned searches for GDACS events in the date range, using US National news sources:
 
 ```bash
 uv run python -m monty_tool.news.cli --dry-run \
@@ -111,14 +162,16 @@ uv run python -m monty_tool.news.cli --dry-run \
   --start-date 2025-01-01 --end-date 2025-06-01 \
   --media-collection-id 34412234
 ```
-`--dry-run` reads the disaster data and shows planned searches without making
-Media Cloud requests or saving results. To collect and classify, use `--execute`
-instead and supply a Qwen `--model` and a run-wide `--request-limit`.
-Each disaster gets one search page of up to 100 candidates and up to three article-fetch
-attempts; override the latter with `--max-body-attempts`. Empty searches count toward
-the request limit. Use `--random` to search disasters in random order.
-Add `--s3-upload` to reuse matching S3 snapshots and upload new results;
-otherwise results are saved locally. Use `--refresh` to recollect an event's snapshot.
+
+`--dry-run` reads the disaster data and shows planned searches without making Media Cloud requests or saving results.
+To collect and classify, use `--execute` instead and supply a Qwen `--model` and a run-wide `--request-limit`.
+
+Each disaster gets one search page of up to 100 candidates and up to three article-fetch attempts;
+override the latter with `--max-body-attempts`. Empty searches count toward the request limit.
+Use `--random` to search disasters in random order.
+Add `--s3-upload` to reuse matching S3 snapshots and upload new results; otherwise, results are saved locally.
+S3 uploads are required for network integration.
+Use `--refresh` to recollect an event's snapshot.
 
 Choose collection IDs that cover the events of interest: the US collection
 alone does not provide global publisher coverage. If the raw input is a
@@ -132,12 +185,24 @@ records from `<prefix>/raw/` and writes weather results to
 `<prefix>/nasa_power/weather.jsonl.gz`.
 
 ```bash
-export AWS_BUCKET="my-bucket"
-export AWS_BUCKET_PREFIX="my.name@example.com/"
+export AWS_BUCKET="dats-capstone"
+export AWS_BUCKET_PREFIX="shared/group2/"
 uv run update-nasa-power-data
 ```
 
 Use `--from-date YYYY-MM-DD --to-date YYYY-MM-DD` to filter selected records by start date.
+
+### Updating IFRC GO data in S3
+
+GO events and appeals are separate from the Montandon collections and required for building the network.
+With the [AWS settings](#aws-and-s3-settings) configured, run:
+
+```bash
+uv run update-go-data
+```
+
+This downloads public GO records to `data/go/` and uploads them to `<prefix>/go/event.jsonl.gz` and `<prefix>/go/appeal.jsonl.gz` in `AWS_BUCKET`.
+The endpoints are publicly accessible (no authentication required).
 
 ### Building a local network from S3 data
 
@@ -147,22 +212,29 @@ Complete the [Neo4j setup](#neo4j) and use the [AWS and S3 settings](#aws-and-s3
 `update_network_node_data` reads the source files under `<prefix>/raw/` and `<prefix>/go/`. It validates the records, generates Montandon embeddings, and writes the resulting node data under `<prefix>/node_data/`.
 
 ```bash
-export AWS_BUCKET="my-bucket"
-AWS_BUCKET_PREFIX="team/weather-test" uv run update-network-node-data
+export AWS_BUCKET="dats-capstone"
+export AWS_BUCKET_PREFIX="shared/group2/"
+uv run update-network-node-data
 ```
 
 `setup_network` downloads that node data and rebuilds the local Neo4j graph.
 Use carefully because this clears the existing local graph before loading new data.
 This must be run after the initial Docker compose step to set up the Neo4j instance.
 
+When including footprint data, run that update process prior to network setup.
+
 ```bash
-AWS_BUCKET_PREFIX="team/weather-test" uv run setup-network
+export AWS_BUCKET_PREFIX="shared/group2/"
+uv run update-footprint-data # Optional by use case if not completed earlier
+uv run setup-network
 ```
 
 Use the same bucket and prefix when generating and loading node data. For example,
-set `export AWS_BUCKET_PREFIX="team/weather-test"` before running both commands.
+set `export AWS_BUCKET_PREFIX="shared/group2/"` before running both commands.
 
 ## Demo app
+
+![Demo of the chatbot answering a question about floods in Nepal](demo/fig/chatbot_nepal_flood_example.webp)
 
 The Streamlit demo in [`demo/`](demo/) answers questions with the assistant and shows
 each graph query it ran, with its arguments and returned rows, and the record IDs
@@ -215,15 +287,49 @@ raw bytes, including whitespace. The hash covers the entire file even when runs 
 
 ## Gap analysis
 
+### Data requirements
+
+Complete the [network setup](#building-a-local-network-from-s3-data) after preparing the sources below.
+
+- **News (`news`):** Follow the [Media Cloud workflow](#collecting-media-cloud-news-from-s3-disaster-records).
+- **Weather (`weather`):** Use existing S3 data or follow the [NASA POWER workflow](#updating-nasa-power-data-in-s3).
+- **Footprints (`shakemap_footprints`):** Follow the [footprint workflow](#footprint-data).
+
+### Running evaluations
+
 A draft pipeline is available to compare answer coverage using Montandon alone vs. stored external data sources.
+
+The following sample command runs evaluations using Sonnet 4.5 to answer and judge with news as the external source:
 
 ```bash
 uv run run-gap-analysis \
-  --answer-model Qwen/Qwen3-1.7B \
+  --answer-model bedrock \
   --judge-model bedrock \
-  --country-code JPN --hazard-name Earthquake \
-  --from-date 2000-01-01 --to-date 2025-12-31 --limit 1
+  --external-sources "news" \
+  --limit 20
 ```
+
+To restrict the sample, append filters such as `--country-code JPN --hazard-name Earthquake`
+and `--from-date 2000-01-01 --to-date 2025-12-31` to the command.
+
+The accepted external sources are `news`, `weather`, and `shakemap_footprints`.
+To reproduce the saved evaluations' configuration, run each source separately with
+Sonnet 4.5 and a limit of 20 country and hazard pairs:
+
+```bash
+for source in news weather shakemap_footprints; do
+  uv run run-gap-analysis \
+    --answer-model bedrock \
+    --judge-model bedrock \
+    --external-sources "$source" \
+    --limit 20
+done
+```
+
+Separate invocations select eligible country and hazard pairs for each source.
+Selecting all three sources together (also the default when `--external-sources` is omitted)
+requires evidence for all three, restricting the eligible pairs.
+Selected pairs depend on data currently loaded into the graph.
 
 Choose local models or `bedrock` independently for answering and judging.
 Edit questions in [templates.py](src/monty_tool/gap_analysis/templates.py).
@@ -251,11 +357,7 @@ Outputs accumulate under `benchmarks/gap_analysis/`:
 
 Summaries use the current rubric version and answering/judging model combinations.
 
-USGS ShakeMap runs are saved separately under `benchmarks/gap_analysis/shakemap/`.
-ShakeMaps link to GDACS and EM-DAT quakes by time and distance (see
-[quake_links.py](src/monty_tool/geo/quake_links.py)), since Montandon's USGS events rarely have usable country codes.
-To rebuild them, put an M5.5+ `usgs-events.jsonl.gz` in the raw folder, then run
-`update-footprint-data` and `setup-network` before `run-gap-analysis --external-sources shakemap_footprints`.
+### Cost estimation
 
 To estimate the cost of the saved Sonnet 4.5 runs:
 
@@ -266,11 +368,9 @@ uv run -m monty_tool.gap_analysis.cost
 This prints separate costs for core answers, external answers, and judging across all saved runs.
 These are estimated based on token counts and existing Bedrock API documentation.
 
-Answer text is uploaded to the selected bucket/prefix under `gap_analysis/answers/*.txt`.
-Retrieved records are saved under `gap_analysis/evidence/*.json` for human review.
-Bucket paths are saved in the committed JSON file for potential reference.
+### Hand-labeling results
 
-Hand-label judged pairs in the terminal with:
+Hand-label judged pairs in the terminal using the following command (replacing with a custom ID):
 ```bash
 uv run label-gap-analysis --rater-id jehan
 ```

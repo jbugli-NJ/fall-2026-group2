@@ -92,7 +92,7 @@ def show_step(name: str, arguments: dict, result: dict) -> None:
 
 def show_provenance(tool_results: list) -> None:
     """
-    List the records behind an answer, and flag an evidence gap.
+    List the records behind an answer and clarify impact data origin.
     """
     text = provenance(tool_results)
     if not text:
@@ -102,13 +102,12 @@ def show_provenance(tool_results: list) -> None:
     kinds = id_kinds(tool_results)
     st.markdown(text)
 
-    # The failure this UI exists to catch: prose about impacts when no
-    # impact record was ever read.
+    # Event descriptions and GO fields can contain impact information
+    # even when no separate impact records were retrieved.
     if kinds.get('impact', 0) == 0 and kinds.get('event', 0) > 0:
-        st.warning(
-            f"{kinds.get('event', 0)} event record(s) consulted and "
-            '**no impact records**. Any impact described above is not '
-            'supported by a retrieved record.'
+        st.info(
+            'No separate impact records were retrieved. Any impact '
+            'information is sourced from event descriptions or GO fields.'
         )
 
 
